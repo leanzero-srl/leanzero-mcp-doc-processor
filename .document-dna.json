@@ -24,24 +24,33 @@
       "engineering": 1,
       "business": 2,
       "executive": 1,
-      "technical": 1
+      "technical": 2,
+      "misc": 9,
+      "contracts": 1
     },
     "styles": {
       "business": 3,
       "technical": 1,
-      "professional": 1
+      "professional": 10,
+      "claude-like": 1,
+      "minimal": 1
     },
-    "totalDocs": 5,
+    "totalDocs": 16,
     "overrides": {
-      "stylePreset": 4,
-      "footer": 5
+      "stylePreset": 6,
+      "footer": 16
     },
     "correlations": {
       "engineering+business": 1,
       "business+business": 1,
       "executive+business": 1,
       "technical+technical": 1,
-      "business+professional": 1
+      "business+professional": 1,
+      "misc+claude-like": 1,
+      "misc+professional": 7,
+      "technical+professional": 1,
+      "misc+minimal": 1,
+      "contracts+professional": 1
     },
     "structures": [
       {
@@ -73,7 +82,44 @@
         "category": "business",
         "style": "professional",
         "createdAt": "2026-03-15T09:04:35.103Z"
+      },
+      {
+        "signature": "h2:overview",
+        "category": "misc",
+        "style": "claude-like",
+        "createdAt": "2026-12-22T05:25:32.720Z"
+      },
+      {
+        "signature": "h2:agent paragraph one.",
+        "category": "misc",
+        "style": "professional",
+        "createdAt": "2026-12-22T05:25:32.740Z"
+      },
+      {
+        "signature": "h2:a heading",
+        "category": "technical",
+        "style": "professional",
+        "createdAt": "2026-12-22T05:25:33.217Z"
+      },
+      {
+        "signature": "h1:overview",
+        "category": "misc",
+        "style": "professional",
+        "createdAt": "2026-12-22T05:25:38.274Z"
+      },
+      {
+        "signature": "h1:overview",
+        "category": "misc",
+        "style": "minimal",
+        "createdAt": "2026-12-22T05:25:38.285Z"
+      },
+      {
+        "signature": "h1:parties",
+        "category": "contracts",
+        "style": "professional",
+        "createdAt": "2026-12-22T05:25:38.292Z"
       }
-    ]
+    ],
+    "claudeLikeDocuments": 9
   }
 }
