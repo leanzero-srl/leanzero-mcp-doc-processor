@@ -1,5 +1,5 @@
 import { promises as fs } from "node:fs";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import path from "node:path";
 import argon2 from "argon2";
 import express from "express";
@@ -91,6 +91,17 @@ function activeHashes(record) {
 }
 
 /**
+ * Tokens that already passed argon2, as sha256(token) -> the stored hash they matched.
+ * WHY: argon2id is slow on purpose (64 MB, three passes) and the lookup tries every
+ * stored key in turn, so each call paid one verify per key before its own: about half a
+ * second on a quiet host and past a client's 10 s timeout on a busy one (2026-12-27).
+ * Only the digest is kept, in memory. A hit counts only while that stored hash is still
+ * active, so revoking, rotating or expiring a key takes effect on the next call. A token
+ * that matches nothing is never remembered; there is at most one entry per stored hash.
+ */
+const verifiedTokens = new Map();
+
+/**
  * Verify a raw bearer token against the tenant store (argon2, incl. rotation
  * grace hashes). Returns { id, displayName } for the matching tenant, or null.
  * Shared by the static-bearer middleware (`requireBearer`) and the OAuth bridge
@@ -99,14 +110,21 @@ function activeHashes(record) {
 export async function verifyTenantToken(token) {
   if (!token) return null;
   const tenants = await loadTenants();
-  for (const [tenantId, record] of Object.entries(tenants)) {
-    for (const h of activeHashes(record)) {
-      try {
-        if (await argon2.verify(h, token)) {
-          return { id: tenantId, displayName: record.displayName };
-        }
-      } catch { /* malformed hash — skip */ }
-    }
+  const active = Object.entries(tenants).flatMap(([id, record]) => activeHashes(record).map((hash) => ({ id, record, hash })));
+  const digest = createHash("sha256").update(token).digest("base64url");
+  const seen = verifiedTokens.get(digest);
+  if (seen !== undefined) {
+    const hit = active.find((a) => a.hash === seen);
+    if (hit) return { id: hit.id, displayName: hit.record.displayName };
+    verifiedTokens.delete(digest);
+  }
+  for (const { id, record, hash } of active) {
+    try {
+      if (await argon2.verify(hash, token)) {
+        verifiedTokens.set(digest, hash);
+        return { id, displayName: record.displayName };
+      }
+    } catch { /* malformed hash — skip */ }
   }
   return null;
 }
